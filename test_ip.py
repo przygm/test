@@ -1,31 +1,24 @@
 import streamlit as st
+import requests
 
-st.set_page_config(page_title="IP Detector Test")
+st.title("Główny Test IP")
 
-def get_remote_ip():
-    # Pobieramy nagłówki z nowego, zalecanego miejsca
+def get_public_ip():
+    # To zapyta zewnętrzny serwer: "Z jakiego adresu do mnie piszesz?"
+    try:
+        response = requests.get('https://icanhazip.com')
+        return response.text.strip()
+    except:
+        return "Nie udało się pobrać publicznego IP"
+
+def get_header_ip():
+    # To sprawdzi, co Streamlit widzi w nagłówkach
     headers = st.context.headers
-    
-    # 1. Sprawdzamy X-Forwarded-For (standard w chmurze/proxy)
-    ip_header = headers.get("X-Forwarded-For")
-    if ip_header:
-        return ip_header.split(",")[0]
-    
-    # 2. Jeśli nie ma powyższego, próbujemy innych standardowych nagłówków
-    if "X-Real-Ip" in headers:
-        return headers.get("X-Real-Ip")
-    
-    # 3. Jeśli wszystko inne zawiedzie i jesteśmy lokalnie
-    return "127.0.0.1 (Localhost)"
-
-st.title("Simple IP Checker")
-st.write("Sprawdźmy, jak widzi Cię system.")
+    return headers.get("X-Forwarded-For", "Brak nagłówka")
 
 if st.button("Ingest manually"):
-    user_ip = get_remote_ip()
+    public_ip = get_public_ip()
+    header_ip = get_header_ip()
     
-    st.success("Przycisk naciśnięty!")
-    st.info(f"Twoje wykryte IP to: **{user_ip}**")
-    
-    if user_ip == "127.0.0.1 (Localhost)":
-        st.warning("⚠️ Jesteś na localhost. Prawdziwe publiczne IP zobaczysz dopiero po wrzuceniu aplikacji do sieci (np. Streamlit Cloud) lub łącząc się z innego urządzenia przez IP sieciowe.")
+    st.write(f"Twoje PRAWDZIWE publiczne IP (odczytane z zewnątrz): **{public_ip}**")
+    st.write(f"Twoje IP z nagłówków Streamlit: **{header_ip}**")
