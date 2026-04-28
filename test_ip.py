@@ -1,24 +1,13 @@
 import streamlit as st
-import requests
+from streamlit_javascript import st_javascript
 
-st.title("Główny Test IP")
+st.title("IP Checker")
 
-def get_public_ip():
-    # To zapyta zewnętrzny serwer: "Z jakiego adresu do mnie piszesz?"
-    try:
-        response = requests.get('https://icanhazip.com')
-        return response.text.strip()
-    except:
-        return "Nie udało się pobrać publicznego IP"
-
-def get_header_ip():
-    # To sprawdzi, co Streamlit widzi w nagłówkach
-    headers = st.context.headers
-    return headers.get("X-Forwarded-For", "Brak nagłówka")
+# Pobieramy IP do zmiennej (robi to przeglądarka)
+user_ip = st_javascript("await fetch('https://api.ipify.org?format=json').then(res => res.json()).then(res => res.ip)")
 
 if st.button("Ingest manually"):
-    public_ip = get_public_ip()
-    header_ip = get_header_ip()
-    
-    st.write(f"Twoje PRAWDZIWE publiczne IP (odczytane z zewnątrz): **{public_ip}**")
-    st.write(f"Twoje IP z nagłówków Streamlit: **{header_ip}**")
+    if user_ip:
+        st.write(f"Twoje IP: **{user_ip}**")
+    else:
+        st.write("Pobieranie IP... spróbuj ponownie za sekundę.")
